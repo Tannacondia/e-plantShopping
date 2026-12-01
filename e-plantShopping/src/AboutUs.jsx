@@ -1,0 +1,3 @@
+export default function AboutUs() {
+  return <section className="about-strip"><span className="about-symbol">✳</span><div><span className="eyebrow">NUESTRA FILOSOFÍA</span><h2>La vida crece<br /><em>mejor en verde.</em></h2></div><p>Creemos que cuidar una planta también es cuidarte un poco a ti. Por eso elegimos compañeras verdes llenas de vida, fáciles de querer y listas para crecer contigo.</p><a href="#coleccion" onClick={(event) => { event.preventDefault(); document.getElementById("coleccion")?.scrollIntoView({ behavior: "smooth" }); }}>Conoce nuestra colección <span>↗</span></a></section>;
+}
