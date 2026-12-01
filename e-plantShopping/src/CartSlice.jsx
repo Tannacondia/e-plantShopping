@@ -13,7 +13,7 @@ const cartSlice = createSlice({
   name: "cart",
   initialState: { items: readCart() },
   reducers: {
-    addToCart(state, action) {
+    addItem(state, action) {
       const found = state.items.find((item) => item.id === action.payload.id);
       if (found) found.quantity += 1;
       else state.items.push({ ...action.payload, quantity: 1 });
@@ -33,5 +33,6 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, incrementQuantity, decrementQuantity, removeFromCart } = cartSlice.actions;
+export const { addItem, incrementQuantity, decrementQuantity, removeFromCart } = cartSlice.actions;
+export const addToCart = addItem;
 export default cartSlice.reducer;

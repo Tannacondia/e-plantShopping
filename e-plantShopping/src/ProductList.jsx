@@ -1,4 +1,6 @@
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { addItem } from "./CartSlice";
+import Navbar from "./Navbar";
 
 const products = [
   { id: "monstera", name: "Monstera deliciosa", common: "Costilla de Adán", price: 34, category: "Favoritas de interior", tag: "FÁCIL DE CUIDAR", tone: "sage", image: "photo-1614594975525-e45190c55d0b", description: "Hojas icónicas y exuberantes que transforman cualquier espacio." },
@@ -25,19 +27,30 @@ const products = [
   { id: "areca-palm", name: "Palma areca", common: "Dypsis lutescens", price: 42, category: "Pet friendly", tag: "APTA PARA MASCOTAS", tone: "sand", image: "photo-1494438639946-1ebd1d20bf85", description: "Frondas ligeras que crean una sensación fresca y tropical." },
 ];
 
-function PlantCard({ plant, onAdd, added }) {
+function PlantCard({ plant, dispatch, added }) {
   return <article className="plant-card">
     <div className={`plant-photo ${plant.tone}`}><img src={`https://images.unsplash.com/${plant.image}?auto=format&fit=crop&w=760&q=82`} alt={plant.common} loading="lazy" /><span className="plant-tag">{plant.tag}</span><span className="plant-spark">✳</span></div>
-    <div className="plant-info"><span className="plant-category">{plant.category}</span><h3>{plant.name}</h3><p className="plant-common">{plant.common}</p><p className="plant-description">{plant.description}</p><div className="plant-buy"><strong>${plant.price.toFixed(2)}</strong><button type="button" onClick={() => onAdd(plant)} disabled={added} aria-label={added ? `${plant.name} agregado al carrito` : `Agregar ${plant.name} al carrito`}>{added ? "Agregado" : "Agregar al carrito"}{!added && <span>＋</span>}</button></div></div>
+    <div className="plant-info"><span className="plant-category">{plant.category}</span><h3>{plant.name}</h3><p className="plant-common">{plant.common}</p><p className="plant-description">{plant.description}</p><div className="plant-buy"><strong>${plant.price.toFixed(2)}</strong><button type="button" onClick={() => dispatch(addItem(plant))} disabled={added} aria-label={added ? `${plant.name} agregado al carrito` : `Agregar ${plant.name} al carrito`}>{added ? "Added to Cart" : "Add to Cart"}{!added && <span>＋</span>}</button></div></div>
   </article>;
 }
 
-export default function ProductList({ onAdd }) {
+export default function ProductList({ showNavbar = true, showPageHeading = true, onNavigate = () => {} }) {
+  const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.items);
   const cartIds = new Set(cartItems.map((item) => item.id));
   const categories = ["Favoritas de interior", "Aromáticas & medicinales", "Pet friendly"];
-  return <div className="product-sections" id="coleccion">{categories.map((category, index) => <section className="product-section" key={category}>
+  const productSections = <div className="product-sections" id="coleccion">{categories.map((category, index) => <section className="product-section" key={category}>
     <div className="section-heading"><div><span className="eyebrow">{["VERDE PARA CUALQUIER RINCÓN", "CRECEN Y PERFUMAN", "VERDE PARA COMPARTIR"][index]}</span><h2>{category}<span className="section-dot">.</span></h2></div><span className="section-count">0{index + 1} / 03</span></div>
-    <div className="product-grid">{products.filter((plant) => plant.category === category).map((plant) => <PlantCard key={plant.id} plant={plant} onAdd={onAdd} added={cartIds.has(plant.id)} />)}</div>
+    <div className="product-grid">{products.filter((plant) => plant.category === category).map((plant) => <PlantCard key={plant.id} plant={plant} dispatch={dispatch} added={cartIds.has(plant.id)} />)}</div>
   </section>)}</div>;
+
+  if (!showNavbar && !showPageHeading) return productSections;
+
+  return <>
+    {showNavbar && <Navbar page="products" onNavigate={onNavigate} />}
+    <main className="catalog-page">
+      {showPageHeading && <div className="page-heading"><span className="eyebrow"><i /> NUESTRA COLECCIÓN</span><h1>Encuentra tu <em>verde.</em></h1><p>Una planta para cada espacio, cada ritmo y cada persona.</p></div>}
+      {productSections}
+    </main>
+  </>;
 }
